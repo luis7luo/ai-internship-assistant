@@ -31,9 +31,9 @@ if resume_input_method == "Paste text":
 
 else:
     uploaded_resume = st.file_uploader(
-        label="Upload your resume",
-        type=["txt", "docx"],
-    )
+    label="Upload your resume",
+    type=["txt", "docx", "pdf"],
+)
 
     if uploaded_resume is not None:
         try:
