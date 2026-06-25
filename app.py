@@ -1,5 +1,7 @@
 import streamlit as st
 
+from skills import find_skills
+
 
 st.set_page_config(
     page_title="AI Internship Application Assistant",
@@ -29,9 +31,31 @@ analyze_button = st.button("Analyze Application", type="primary")
 if analyze_button:
     if not resume_text.strip():
         st.error("Please enter your resume text.")
+
     elif not job_description.strip():
         st.error("Please enter the job description.")
+
     else:
-        st.success("Inputs received successfully.")
-        st.write("Resume length:", len(resume_text), "characters")
-        st.write("Job description length:", len(job_description), "characters")
+        job_skills = find_skills(job_description)
+        resume_skills = find_skills(resume_text)
+
+        matched_skills = [
+            skill for skill in job_skills if skill in resume_skills
+        ]
+
+        missing_skills = [
+            skill for skill in job_skills if skill not in resume_skills
+        ]
+
+        st.success("Analysis completed.")
+
+        st.subheader("Analysis Results")
+
+        st.write("Skills required by the job:")
+        st.write(job_skills)
+
+        st.write("Matched skills:")
+        st.write(matched_skills)
+
+        st.write("Missing skills:")
+        st.write(missing_skills)
