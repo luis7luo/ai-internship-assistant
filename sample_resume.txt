@@ -1,0 +1,7 @@
+Luis Luo
+
+Computer Science student with experience in Python, SQL and Git.
+
+Projects:
+- Analyzed hotel booking data using Python and pandas.
+- Used Git for version control.

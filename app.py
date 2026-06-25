@@ -1,7 +1,7 @@
 import streamlit as st
 
 from analysis import analyze_application
-
+from file_utils import extract_text_from_txt
 
 st.set_page_config(
     page_title="AI Internship Application Assistant",
@@ -13,11 +13,38 @@ st.title("AI Internship Application Assistant")
 st.write("Analyze your resume against an internship job description.")
 
 st.subheader("1. Resume")
-resume_text = st.text_area(
-    label="Paste your resume text",
-    placeholder="Paste your resume here...",
-    height=250,
+
+resume_input_method = st.radio(
+    label="Choose how to provide your resume",
+    options=["Paste text", "Upload TXT file"],
+    horizontal=True,
 )
+
+resume_text = ""
+
+if resume_input_method == "Paste text":
+    resume_text = st.text_area(
+        label="Paste your resume text",
+        placeholder="Paste your resume here...",
+        height=250,
+    )
+
+else:
+    uploaded_resume = st.file_uploader(
+        label="Upload your resume",
+        type=["txt"],
+    )
+
+    if uploaded_resume is not None:
+        try:
+            resume_text = extract_text_from_txt(uploaded_resume)
+            st.success("Resume file loaded successfully.")
+
+            with st.expander("Preview extracted resume text"):
+                st.text(resume_text)
+
+        except ValueError as error:
+            st.error(str(error))
 
 st.subheader("2. Job Description")
 job_description = st.text_area(
