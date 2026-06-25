@@ -2,6 +2,7 @@ import streamlit as st
 
 from analysis import analyze_application
 from file_utils import extract_resume_text
+from llm_resume_advisor import generate_application_advice
 
 st.set_page_config(
     page_title="AI Internship Application Assistant",
@@ -137,3 +138,23 @@ if analyze_button:
 
         st.write("Keywords:")
         st.write(job_information["keywords"])
+
+        st.subheader("AI Application Advice")
+
+        with st.spinner("Generating personalized advice..."):
+            application_advice = generate_application_advice(
+                resume_text,
+                job_description,
+            )
+
+        st.write("Strengths:")
+        st.write(application_advice["strengths"])
+
+        st.write("Gaps:")
+        st.write(application_advice["gaps"])
+
+        st.write("Resume suggestions:")
+        st.write(application_advice["resume_suggestions"])
+
+        st.write("Interview focus:")
+        st.write(application_advice["interview_focus"])
