@@ -1,0 +1,1 @@
+print("AI Internship Application Assistant")
