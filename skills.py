@@ -1,3 +1,5 @@
+import re
+
 SKILL_KEYWORDS = [
     "Python",
     "SQL",
@@ -16,13 +18,13 @@ SKILL_KEYWORDS = [
 
 
 def find_skills(text: str) -> list[str]:
-    """Return skills that appear in the provided text."""
-    normalized_text = text.lower()
-
+    """Return recognized skills that appear as complete terms in the text."""
     found_skills = []
 
     for skill in SKILL_KEYWORDS:
-        if skill.lower() in normalized_text:
+        pattern = rf"(?<!\w){re.escape(skill)}(?!\w)"
+
+        if re.search(pattern, text, flags=re.IGNORECASE):
             found_skills.append(skill)
 
     return found_skills

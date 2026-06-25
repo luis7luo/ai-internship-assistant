@@ -17,8 +17,16 @@ def test_calculate_skill_match_score() -> None:
 
     assert result == 50
 
+def test_find_skills_avoids_partial_word_matches() -> None:
+    text = "Experience with JavaScript and NoSQL."
+
+    result = find_skills(text)
+
+    assert result == ["JavaScript"]
+
 
 test_find_skills()
 test_calculate_skill_match_score()
+test_find_skills_avoids_partial_word_matches()
 
 print("All skill tests passed.")
