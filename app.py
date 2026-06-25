@@ -1,6 +1,6 @@
 import streamlit as st
 
-from skills import calculate_skill_match_score, find_skills
+from analysis import analyze_application
 
 
 st.set_page_config(
@@ -36,27 +36,16 @@ if analyze_button:
         st.error("Please enter the job description.")
 
     else:
-        job_skills = find_skills(job_description)
-        resume_skills = find_skills(resume_text)
-
-        matched_skills = [
-            skill for skill in job_skills if skill in resume_skills
-        ]
-
-        missing_skills = [
-            skill for skill in job_skills if skill not in resume_skills
-        ]
-
-        skill_match_score = calculate_skill_match_score(
-            job_skills,
-            matched_skills,
-        )
+        result = analyze_application(
+        resume_text,
+        job_description,
+    )
 
         st.success("Analysis completed.")
 
         st.subheader("Analysis Results")
 
-        if not job_skills:
+        if not result["job_skills"]:
             st.warning(
                 "No recognized skills were found in the job description. "
                 "The current rule-based skill list may be limited."
@@ -64,14 +53,17 @@ if analyze_button:
         else:
             st.metric(
                 label="Skill Match Score",
-                value=f"{skill_match_score}%",
+                value=f'{result["skill_match_score"]}%',
             )
 
             st.write("Skills required by the job:")
-            st.write(job_skills)
+            st.write(result["job_skills"])
+
+            st.write("Skills found in the resume:")
+            st.write(result["resume_skills"])
 
             st.write("Matched skills:")
-            st.write(matched_skills)
+            st.write(result["matched_skills"])
 
             st.write("Missing skills:")
-            st.write(missing_skills)
+            st.write(result["missing_skills"])
