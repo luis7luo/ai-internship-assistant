@@ -64,46 +64,46 @@ if analyze_button:
 
     else:
         result = analyze_application(
-        resume_text,
-        job_description,
-    )
+            resume_text,
+            job_description,
+        )
 
         st.success("Analysis completed.")
-
         st.subheader("Analysis Results")
 
-job_information = result["job_information"]
+        job_information = result["job_information"]
 
-st.write(
-    "Detected job title:",
-    job_information["job_title"] or "Not detected",
-)
+        st.write(
+            "Detected job title:",
+            job_information["job_title"] or "Not detected",
+        )
 
-if not result["job_skills"]:
-    st.warning(
-        "No recognized skills were found in the job description. "
-        "The current rule-based skill list may be limited."
-    )
-else:
-    st.metric(
-        label="Skill Match Score",
-        value=f'{result["skill_match_score"]}%',
-    )
+        if not result["job_skills"]:
+            st.warning(
+                "No recognized skills were found in the job description. "
+                "The current rule-based skill list may be limited."
+            )
 
-    st.write("Skills required by the job:")
-    st.write(result["job_skills"])
+        else:
+            st.metric(
+                label="Skill Match Score",
+                value=f'{result["skill_match_score"]}%',
+            )
 
-    st.write("Skills found in the resume:")
-    st.write(result["resume_skills"])
+            st.write("Skills required by the job:")
+            st.write(result["job_skills"])
 
-    st.write("Matched skills:")
-    st.write(result["matched_skills"])
+            st.write("Skills found in the resume:")
+            st.write(result["resume_skills"])
 
-    st.write("Missing skills:")
-    st.write(result["missing_skills"])
+            st.write("Matched skills:")
+            st.write(result["matched_skills"])
 
-st.write("Education requirements:")
-st.write(job_information["education_requirements"])
+            st.write("Missing skills:")
+            st.write(result["missing_skills"])
 
-st.write("Experience requirements:")
-st.write(job_information["experience_requirements"])
+        st.write("Education requirements:")
+        st.write(job_information["education_requirements"])
+
+        st.write("Experience requirements:")
+        st.write(job_information["experience_requirements"])
