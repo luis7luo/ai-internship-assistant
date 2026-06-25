@@ -92,4 +92,4 @@ test_extract_text_from_docx()
 test_extract_resume_text_from_txt()
 test_extract_resume_text_from_docx()
 
-print("All TXT extraction tests passed.")
+print("All file extraction tests passed.")
