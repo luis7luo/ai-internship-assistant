@@ -53,6 +53,21 @@ job_description = st.text_area(
     height=250,
 )
 
+extraction_method_label = st.radio(
+    label="Choose job extraction method",
+    options=[
+        "Rule-based extraction",
+        "LLM extraction",
+    ],
+    horizontal=True,
+)
+
+extraction_method = (
+    "llm"
+    if extraction_method_label == "LLM extraction"
+    else "rule"
+)
+
 analyze_button = st.button("Analyze Application", type="primary")
 
 if analyze_button:
@@ -63,47 +78,62 @@ if analyze_button:
         st.error("Please enter the job description.")
 
     else:
-        result = analyze_application(
-            resume_text,
-            job_description,
-        )
-
-        st.success("Analysis completed.")
-        st.subheader("Analysis Results")
-
-        job_information = result["job_information"]
-
-        st.write(
-            "Detected job title:",
-            job_information["job_title"] or "Not detected",
-        )
-
-        if not result["job_skills"]:
-            st.warning(
-                "No recognized skills were found in the job description. "
-                "The current rule-based skill list may be limited."
+        with st.spinner("Analyzing application..."):
+            result = analyze_application(
+                resume_text,
+                job_description,
+                extraction_method=extraction_method,
             )
 
-        else:
-            st.metric(
-                label="Skill Match Score",
-                value=f'{result["skill_match_score"]}%',
-            )
+    st.success("Analysis completed.")
+    st.subheader("Analysis Results")
 
-            st.write("Skills required by the job:")
-            st.write(result["job_skills"])
+    st.caption(
+        f'Extraction method: {result["extraction_method"]}'
+    )
 
-            st.write("Skills found in the resume:")
-            st.write(result["resume_skills"])
+    job_information = result["job_information"]
 
-            st.write("Matched skills:")
-            st.write(result["matched_skills"])
+    st.write(
+        "Detected job title:",
+        job_information["job_title"] or "Not detected",
+    )
 
-            st.write("Missing skills:")
-            st.write(result["missing_skills"])
+    if not result["job_skills"]:
+        st.warning(
+            "No recognized skills were found in the job description. "
+            "The current extraction method may not have detected any skills."
+        )
+    else:
+        st.metric(
+            label="Skill Match Score",
+            value=f'{result["skill_match_score"]}%',
+        )
 
-        st.write("Education requirements:")
-        st.write(job_information["education_requirements"])
+        st.write("Skills required by the job:")
+        st.write(result["job_skills"])
 
-        st.write("Experience requirements:")
-        st.write(job_information["experience_requirements"])
+        st.write("Skills found in the resume:")
+        st.write(result["resume_skills"])
+
+        st.write("Matched skills:")
+        st.write(result["matched_skills"])
+
+        st.write("Missing skills:")
+        st.write(result["missing_skills"])
+
+    st.write("Education requirements:")
+    st.write(job_information["education_requirements"])
+
+    st.write("Experience requirements:")
+    st.write(job_information["experience_requirements"])
+
+    if result["extraction_method"] == "llm":
+        st.write("Soft skills:")
+        st.write(job_information["soft_skills"])
+
+        st.write("Responsibilities:")
+        st.write(job_information["responsibilities"])
+
+        st.write("Keywords:")
+        st.write(job_information["keywords"])
