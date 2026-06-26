@@ -9,6 +9,11 @@ from session_utils import (
 )
 from ui_components import display_results
 
+from database import (
+    create_analysis_record,
+    initialize_database,
+)
+
 
 st.set_page_config(
     page_title="AI Internship Application Assistant",
@@ -17,6 +22,7 @@ st.set_page_config(
 )
 
 initialize_session_state()
+initialize_database()
 
 st.title("AI Internship Application Assistant")
 st.write(
@@ -144,6 +150,19 @@ if analyze_button:
                 st.session_state.application_advice = (
                     application_advice
                 )
+
+            record_id = create_analysis_record(
+                resume_text=resume_text,
+                job_description=job_description,
+                analysis_result=result,
+                application_advice=(
+                    st.session_state.application_advice
+                ),
+            )
+
+            st.session_state.current_record_id = (
+                record_id
+            )
 
         except Exception as error:
             st.error(

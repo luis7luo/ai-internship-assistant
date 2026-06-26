@@ -1,5 +1,7 @@
 import streamlit as st
 
+
+from database import update_analysis_record
 from llm_cover_letter import generate_cover_letter
 from llm_interview_generator import generate_interview_preparation
 from pdf_utils import build_application_pdf
@@ -108,6 +110,22 @@ def display_cover_letter(
                 cover_letter
             )
 
+            record_id = (
+                st.session_state.current_record_id
+            )
+
+            if record_id is not None:
+                update_analysis_record(
+                    record_id=record_id,
+                    application_advice=(
+                        st.session_state.application_advice
+                    ),
+                    cover_letter=cover_letter,
+                    interview_preparation=(
+                        st.session_state.interview_preparation
+                    ),
+                )
+
         except Exception as error:
             st.error(
                 f"Cover letter generation failed: {error}"
@@ -162,6 +180,24 @@ def display_interview_preparation(
             st.session_state.interview_preparation = (
                 interview_preparation
             )
+
+            record_id = (
+                st.session_state.current_record_id
+            )
+
+            if record_id is not None:
+                update_analysis_record(
+                    record_id=record_id,
+                    application_advice=(
+                        st.session_state.application_advice
+                    ),
+                    cover_letter=(
+                        st.session_state.cover_letter
+                    ),
+                    interview_preparation=(
+                        interview_preparation
+                    ),
+                )
 
         except Exception as error:
             st.error(

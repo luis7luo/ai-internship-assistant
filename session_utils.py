@@ -6,6 +6,7 @@ SESSION_KEYS = [
     "application_advice",
     "cover_letter",
     "interview_preparation",
+    "current_record_id",
 ]
 
 
