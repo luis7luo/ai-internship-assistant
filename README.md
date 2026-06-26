@@ -90,7 +90,7 @@ SQLite History Storage
 ### 1. Clone the repository
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/luis7luo/ai-internship-assistant
 cd ai-internship-assistant
 ```
 
