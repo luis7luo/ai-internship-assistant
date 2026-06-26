@@ -4,6 +4,7 @@ from analysis import analyze_application
 from file_utils import extract_resume_text
 from llm_resume_advisor import generate_application_advice
 from llm_cover_letter import generate_cover_letter
+from llm_interview_generator import generate_interview_preparation
 
 st.set_page_config(
     page_title="AI Internship Application Assistant",
@@ -32,6 +33,9 @@ if "application_advice" not in st.session_state:
 
 if "cover_letter" not in st.session_state:
     st.session_state.cover_letter = None
+
+if "interview_preparation" not in st.session_state:
+    st.session_state.interview_preparation = None
 
 if resume_input_method == "Paste text":
     resume_text = st.text_area(
@@ -93,6 +97,7 @@ if analyze_button:
         st.session_state.analysis_result = None
         st.session_state.application_advice = None
         st.session_state.cover_letter = None
+        st.session_state.interview_preparation = None
 
         with st.spinner("Analyzing application..."):
             result = analyze_application(
@@ -214,3 +219,44 @@ if result is not None:
             st.write(cover_letter["closing_paragraph"])
 
             st.text(cover_letter["sign_off"])
+
+            st.subheader("Interview Preparation")
+
+        if st.button("Generate Interview Questions"):
+            with st.spinner("Generating interview questions..."):
+                interview_preparation = generate_interview_preparation(
+                    resume_text,
+                    job_description,
+                )
+
+            st.session_state.interview_preparation = interview_preparation
+
+        interview_preparation = (
+            st.session_state.interview_preparation
+        )
+
+        if interview_preparation is not None:
+            st.write("Technical questions:")
+            st.write(
+                interview_preparation["technical_questions"]
+            )
+
+            st.write("Behavioral questions:")
+            st.write(
+                interview_preparation["behavioral_questions"]
+            )
+
+            st.write("Project questions:")
+            st.write(
+                interview_preparation["project_questions"]
+            )
+
+            st.write("Gap questions:")
+            st.write(
+                interview_preparation["gap_questions"]
+            )
+
+            st.write("Preparation tips:")
+            st.write(
+                interview_preparation["preparation_tips"]
+            )
