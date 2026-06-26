@@ -7,3 +7,5 @@ __pycache__/
 application_history.db
 application_history.db-shm
 application_history.db-wal
+
+*.pyc
