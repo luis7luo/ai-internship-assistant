@@ -6,6 +6,7 @@ from llm_cover_letter import generate_cover_letter
 from llm_interview_generator import generate_interview_preparation
 from llm_resume_advisor import generate_application_advice
 from report_utils import build_application_report
+from pdf_utils import build_application_pdf
 
 
 st.set_page_config(
@@ -450,4 +451,26 @@ if result is not None:
             "application_analysis_report.txt"
         ),
         mime="text/plain",
+    )
+
+    pdf_bytes = build_application_pdf(
+        analysis_result=result,
+        application_advice=(
+            st.session_state.application_advice
+        ),
+        cover_letter=(
+            st.session_state.cover_letter
+        ),
+        interview_preparation=(
+            st.session_state.interview_preparation
+        ),
+    )
+
+    st.download_button(
+        label="Download Full Report as PDF",
+        data=pdf_bytes,
+        file_name=(
+            "application_analysis_report.pdf"
+        ),
+        mime="application/pdf",
     )
