@@ -8,6 +8,11 @@ from llm_resume_advisor import generate_application_advice
 from report_utils import build_application_report
 from pdf_utils import build_application_pdf
 
+from session_utils import (
+    clear_analysis_results,
+    initialize_session_state,
+)
+
 
 st.set_page_config(
     page_title="AI Internship Application Assistant",
@@ -20,19 +25,8 @@ st.write(
     "Analyze your resume against an internship job description."
 )
 
+initialize_session_state()
 
-# Initialize Streamlit session state.
-if "analysis_result" not in st.session_state:
-    st.session_state.analysis_result = None
-
-if "application_advice" not in st.session_state:
-    st.session_state.application_advice = None
-
-if "cover_letter" not in st.session_state:
-    st.session_state.cover_letter = None
-
-if "interview_preparation" not in st.session_state:
-    st.session_state.interview_preparation = None
 
 
 # Resume input section.
@@ -127,11 +121,7 @@ if analyze_button:
         )
 
     else:
-        # Clear previous results before a new analysis.
-        st.session_state.analysis_result = None
-        st.session_state.application_advice = None
-        st.session_state.cover_letter = None
-        st.session_state.interview_preparation = None
+        clear_analysis_results()
 
         with st.spinner(
             "Analyzing application..."
