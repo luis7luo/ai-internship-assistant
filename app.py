@@ -3,6 +3,7 @@ import streamlit as st
 from analysis import analyze_application
 from file_utils import extract_resume_text
 from llm_resume_advisor import generate_application_advice
+from llm_cover_letter import generate_cover_letter
 
 st.set_page_config(
     page_title="AI Internship Application Assistant",
@@ -22,6 +23,15 @@ resume_input_method = st.radio(
 )
 
 resume_text = ""
+
+if "analysis_result" not in st.session_state:
+    st.session_state.analysis_result = None
+
+if "application_advice" not in st.session_state:
+    st.session_state.application_advice = None
+
+if "cover_letter" not in st.session_state:
+    st.session_state.cover_letter = None
 
 if resume_input_method == "Paste text":
     resume_text = st.text_area(
@@ -79,6 +89,11 @@ if analyze_button:
         st.error("Please enter the job description.")
 
     else:
+        # Clear results from the previous analysis.
+        st.session_state.analysis_result = None
+        st.session_state.application_advice = None
+        st.session_state.cover_letter = None
+
         with st.spinner("Analyzing application..."):
             result = analyze_application(
                 resume_text,
@@ -86,6 +101,21 @@ if analyze_button:
                 extraction_method=extraction_method,
             )
 
+        st.session_state.analysis_result = result
+
+        if extraction_method == "llm":
+            with st.spinner("Generating personalized advice..."):
+                application_advice = generate_application_advice(
+                    resume_text,
+                    job_description,
+                )
+
+            st.session_state.application_advice = application_advice
+
+
+result = st.session_state.analysis_result
+
+if result is not None:
     st.success("Analysis completed.")
     st.subheader("Analysis Results")
 
@@ -105,6 +135,7 @@ if analyze_button:
             "No recognized skills were found in the job description. "
             "The current extraction method may not have detected any skills."
         )
+
     else:
         st.metric(
             label="Skill Match Score",
@@ -139,22 +170,47 @@ if analyze_button:
         st.write("Keywords:")
         st.write(job_information["keywords"])
 
-        st.subheader("AI Application Advice")
+        application_advice = st.session_state.application_advice
 
-        with st.spinner("Generating personalized advice..."):
-            application_advice = generate_application_advice(
-                resume_text,
-                job_description,
-            )
+        if application_advice is not None:
+            st.subheader("AI Application Advice")
 
-        st.write("Strengths:")
-        st.write(application_advice["strengths"])
+            st.write("Strengths:")
+            st.write(application_advice["strengths"])
 
-        st.write("Gaps:")
-        st.write(application_advice["gaps"])
+            st.write("Gaps:")
+            st.write(application_advice["gaps"])
 
-        st.write("Resume suggestions:")
-        st.write(application_advice["resume_suggestions"])
+            st.write("Resume suggestions:")
+            st.write(application_advice["resume_suggestions"])
 
-        st.write("Interview focus:")
-        st.write(application_advice["interview_focus"])
+            st.write("Interview focus:")
+            st.write(application_advice["interview_focus"])
+
+        st.subheader("Tailored Cover Letter")
+
+        if st.button("Generate Cover Letter"):
+            with st.spinner("Generating cover letter..."):
+                cover_letter = generate_cover_letter(
+                    resume_text,
+                    job_description,
+                )
+
+            st.session_state.cover_letter = cover_letter
+
+        cover_letter = st.session_state.cover_letter
+
+        if cover_letter is not None:
+            st.write("Subject:")
+            st.write(cover_letter["subject"])
+
+            st.write(cover_letter["greeting"])
+
+            st.write(cover_letter["opening_paragraph"])
+
+            for paragraph in cover_letter["body_paragraphs"]:
+                st.write(paragraph)
+
+            st.write(cover_letter["closing_paragraph"])
+
+            st.text(cover_letter["sign_off"])
