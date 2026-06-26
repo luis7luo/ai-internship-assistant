@@ -7,6 +7,8 @@ SESSION_KEYS = [
     "cover_letter",
     "interview_preparation",
     "current_record_id",
+    "active_resume_text",
+    "active_job_description",
 ]
 
 

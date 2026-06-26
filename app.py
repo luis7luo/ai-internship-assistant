@@ -1,18 +1,18 @@
 import streamlit as st
 
 from analysis import analyze_application
+from database import (
+    create_analysis_record,
+    initialize_database,
+)
 from file_utils import extract_resume_text
+from history_components import display_history_sidebar
 from llm_resume_advisor import generate_application_advice
 from session_utils import (
     clear_analysis_results,
     initialize_session_state,
 )
 from ui_components import display_results
-
-from database import (
-    create_analysis_record,
-    initialize_database,
-)
 
 
 st.set_page_config(
@@ -23,6 +23,7 @@ st.set_page_config(
 
 initialize_session_state()
 initialize_database()
+display_history_sidebar()
 
 st.title("AI Internship Application Assistant")
 st.write(
@@ -127,13 +128,19 @@ if analyze_button:
                 result = analyze_application(
                     resume_text,
                     job_description,
-                    extraction_method=(
-                        extraction_method
-                    ),
+                    extraction_method=extraction_method,
                 )
 
             st.session_state.analysis_result = (
                 result
+            )
+
+            st.session_state.active_resume_text = (
+                resume_text
+            )
+
+            st.session_state.active_job_description = (
+                job_description
             )
 
             if extraction_method == "llm":
@@ -173,8 +180,18 @@ if analyze_button:
 result = st.session_state.analysis_result
 
 if result is not None:
+    active_resume_text = (
+        st.session_state.active_resume_text
+        or resume_text
+    )
+
+    active_job_description = (
+        st.session_state.active_job_description
+        or job_description
+    )
+
     display_results(
         result=result,
-        resume_text=resume_text,
-        job_description=job_description,
+        resume_text=active_resume_text,
+        job_description=active_job_description,
     )
